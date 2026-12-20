@@ -1,0 +1,429 @@
+// Esquema canonico. En desarrollo local usa SQLite (DB_PROVIDER=sqlite).
+// En produccion el script `npm run db:sqlserver` cambia el proveedor a SQL Server.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Branch {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  name      String
+  city      String
+  address   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  users     User[]
+  vehicles  Vehicle[]
+  drivers   Driver[]
+  trips     Trip[]
+  sales     Sale[]
+  shipments Shipment[]
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           String
+  username       String?  @unique
+  documentNumber String?
+  phone          String?
+  active         Boolean  @default(true)
+  branchId       Int?
+  branch         Branch?  @relation(fields: [branchId], references: [id])
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  userEmail String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Terminal {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  city         String
+  address      String?
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  destinations Destination[]
+}
+
+model Destination {
+  id              Int        @id @default(autoincrement())
+  code            String     @unique
+  city            String
+  department      String
+  province        String
+  district        String
+  terminalAddress String?
+  terminalId      Int?
+  terminal        Terminal?  @relation(fields: [terminalId], references: [id])
+  lat             Float?
+  lng             Float?
+  active          Boolean    @default(true)
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  routeStops      RouteStop[]
+  routesOrigin    Route[]          @relation("RouteOrigin")
+  tripsOrigin     Trip[]           @relation("TripOrigin")
+  tripsDestination Trip[]          @relation("TripDestination")
+  cargoOrigin     Shipment[]       @relation("ShipOrigin")
+  cargoDestination Shipment[]      @relation("ShipDestination")
+}
+
+model Vehicle {
+  id          Int       @id @default(autoincrement())
+  plate       String    @unique
+  type        String    @default("BUS")
+  brand       String?
+  model       String?
+  capacity    Int
+  seatLayout  String?
+  gpsDeviceId String?
+  active      Boolean   @default(true)
+  branchId    Int?
+  branch      Branch?   @relation(fields: [branchId], references: [id])
+  lastLat     Float?
+  lastLng     Float?
+  lastSpeedKmh Float?
+  lastEvent   String?
+  lastGpsAt   DateTime?
+  createdAt   DateTime  @default(now())
+  trips       Trip[]
+  frames      GpsFrame[]
+  shipments   Shipment[]
+}
+
+model Driver {
+  id               Int       @id @default(autoincrement())
+  dni              String    @unique
+  name             String
+  licenseNumber    String?
+  licenseExpiresAt DateTime?
+  phone            String?
+  active           Boolean   @default(true)
+  branchId         Int?
+  branch           Branch?   @relation(fields: [branchId], references: [id])
+  createdAt        DateTime  @default(now())
+  tripsAsDriver    Trip[]    @relation("TripDriver")
+  tripsAsSecond    Trip[]    @relation("TripSecondDriver")
+}
+
+model Route {
+  id                  Int         @id @default(autoincrement())
+  code                String      @unique
+  name                String
+  direction           String
+  pairId              Int?
+  originDestinationId Int
+  origin              Destination @relation("RouteOrigin", fields: [originDestinationId], references: [id])
+  active              Boolean     @default(true)
+  createdAt           DateTime    @default(now())
+  stops               RouteStop[]
+  trips               Trip[]
+}
+
+model RouteStop {
+  id               Int         @id @default(autoincrement())
+  routeId          Int
+  route            Route       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  destinationId    Int
+  destination      Destination @relation(fields: [destinationId], references: [id])
+  stopOrder        Int
+  etaMinutes       Int
+  etdMinutes       Int
+  dwellMinutes     Int         @default(0)
+  allowsBoarding   Boolean     @default(true)
+  allowsAlighting  Boolean     @default(true)
+  fareFromOrigin   Float       @default(0)
+
+  @@unique([routeId, stopOrder])
+  @@unique([routeId, destinationId])
+}
+
+model Trip {
+  id                 Int            @id @default(autoincrement())
+  code               String         @unique
+  routeId            Int
+  route              Route          @relation(fields: [routeId], references: [id])
+  direction          String
+  departureAt        DateTime
+  estimatedArrivalAt DateTime
+  status             String         @default("PROGRAMADO")
+  vehicleId          Int?
+  vehicle            Vehicle?       @relation(fields: [vehicleId], references: [id])
+  driverId           Int?
+  driver             Driver?        @relation("TripDriver", fields: [driverId], references: [id])
+  secondDriverId     Int?
+  secondDriver       Driver?        @relation("TripSecondDriver", fields: [secondDriverId], references: [id])
+  originDestinationId      Int
+  originDestination        Destination @relation("TripOrigin", fields: [originDestinationId], references: [id])
+  destinationDestinationId Int
+  destinationDestination   Destination @relation("TripDestination", fields: [destinationDestinationId], references: [id])
+  disabledSeats      String?
+  notes              String?
+  branchId           Int?
+  branch             Branch?        @relation(fields: [branchId], references: [id])
+  closedAt           DateTime?
+  createdAt          DateTime       @default(now())
+  tickets            Ticket[]
+  sales              Sale[]
+  manifests          Manifest[]
+  hreDocs            HreDocument[]
+  shipments          Shipment[]
+
+  @@index([departureAt])
+}
+
+model Sale {
+  id         Int       @id @default(autoincrement())
+  number     String    @unique
+  tripId     Int
+  trip       Trip      @relation(fields: [tripId], references: [id])
+  buyerName  String?
+  buyerDoc   String?
+  total      Float
+  status     String    @default("PAGADO")
+  channel    String    @default("TAQUILLA")
+  branchId   Int?
+  branch     Branch?   @relation(fields: [branchId], references: [id])
+  userId     Int?
+  confirmedAt DateTime?
+  createdAt  DateTime  @default(now())
+  tickets    Ticket[]
+  payments   Payment[]
+
+  @@index([tripId])
+}
+
+model Ticket {
+  id              Int      @id @default(autoincrement())
+  code            String   @unique
+  saleId          Int
+  sale            Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  tripId          Int
+  trip            Trip     @relation(fields: [tripId], references: [id])
+  seatNumber      Int
+  passengerName   String
+  passengerDoc    String
+  docType         String   @default("DNI")
+  sip             String?
+  discountType    String   @default("NINGUNO")
+  discountPercent Float    @default(0)
+  discountCode    String?
+  baseFare        Float    @default(0)
+  discountAmount  Float    @default(0)
+  originStopId    Int
+  destinationStopId Int
+  originOrder     Int
+  destinationOrder Int
+  originName      String
+  destinationName String
+  fare            Float
+  status          String   @default("CONFIRMADO")
+  boardedAt       DateTime?
+  boardedBy       Int?
+  createdAt       DateTime @default(now())
+
+  @@index([tripId, seatNumber, status])
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  saleId    Int
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  method    String
+  amount    Float
+  reference String?
+  createdAt DateTime @default(now())
+}
+
+model Manifest {
+  id             Int       @id @default(autoincrement())
+  tripId         Int
+  trip           Trip      @relation(fields: [tripId], references: [id])
+  number         String    @unique
+  status         String    @default("GENERADO")
+  passengerCount Int
+  payloadJson    String
+  responseJson   String?
+  officialCode   String?
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([tripId])
+}
+
+model HreDocument {
+  id           Int       @id @default(autoincrement())
+  tripId       Int
+  trip         Trip      @relation(fields: [tripId], references: [id])
+  number       String    @unique
+  status       String    @default("GENERADO")
+  payloadJson  String
+  responseJson String?
+  officialCode String?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([tripId])
+}
+
+model GpsFrame {
+  id             Int       @id @default(autoincrement())
+  vehicleId      Int
+  vehicle        Vehicle   @relation(fields: [vehicleId], references: [id])
+  plate          String
+  deviceId       String?
+  lat            Float
+  lng            Float
+  speedKmh       Float
+  direction      Int?
+  event          String    @default("ER")
+  deviceTime     DateTime
+  receivedAt     DateTime  @default(now())
+  status         String    @default("PENDIENTE")
+  attempts       Int       @default(0)
+  lastAttemptAt  DateTime?
+  sentAt         DateTime?
+  acceptedAt     DateTime?
+  nextRetryAt    DateTime?
+  sutranRef      String?
+  sutranCode     String?
+  sutranMessage  String?
+  responseRaw    String?
+  dedupeKey      String    @unique
+
+  @@index([status, nextRetryAt])
+  @@index([plate, deviceTime])
+}
+
+model IntegrationLog {
+  id           Int      @id @default(autoincrement())
+  service      String
+  operation    String
+  entityType   String?
+  entityId     String?
+  requestJson  String?
+  responseJson String?
+  httpStatus   Int?
+  status       String
+  error        String?
+  durationMs   Int?
+  createdAt    DateTime @default(now())
+
+  @@index([service, createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model TourInquiry {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique
+  userId       Int?
+  name         String
+  email        String
+  phone        String?
+  region       String
+  country      String
+  origin       String
+  arrival      String
+  travellers   String
+  package      String
+  packageLabel String
+  status       String   @default("PENDIENTE_CONTACTO")
+  createdAt    DateTime @default(now())
+}
+
+model Complaint {
+  id                 Int      @id @default(autoincrement())
+  code               String   @unique
+  correlative        Int
+  type               String
+  date               String
+  consumerName       String
+  documentNumber     String
+  phone              String
+  email              String
+  address            String
+  minor              Boolean  @default(false)
+  representative     String?
+  serviceDescription String
+  amount             Float    @default(0)
+  detail             String
+  request            String
+  providerResponse   String   @default("")
+  status             String   @default("RECIBIDO")
+  userId             Int?
+  respondedAt        DateTime?
+  createdAt          DateTime @default(now())
+}
+
+model Incident {
+  id              Int      @id @default(autoincrement())
+  code            String   @unique
+  name            String
+  phone           String
+  email           String?
+  type            String
+  route           String?
+  travelDate      String?
+  reservationCode String?
+  detail          String
+  status          String   @default("RECIBIDO")
+  adminNotes      String   @default("")
+  userId          Int?
+  createdAt       DateTime @default(now())
+}
+
+model Shipment {
+  id              Int         @id @default(autoincrement())
+  trackingCode    String      @unique
+  senderName      String
+  senderDoc       String?
+  receiverName    String
+  receiverDoc     String?
+  originDestinationId      Int
+  originDestination        Destination @relation("ShipOrigin", fields: [originDestinationId], references: [id])
+  destinationDestinationId Int
+  destinationDestination   Destination @relation("ShipDestination", fields: [destinationDestinationId], references: [id])
+  tripId          Int?
+  trip            Trip?       @relation(fields: [tripId], references: [id])
+  vehicleId       Int?
+  vehicle         Vehicle?    @relation(fields: [vehicleId], references: [id])
+  description     String
+  weightKg        Float
+  declaredValue   Float       @default(0)
+  freight         Float
+  status          String      @default("REGISTRADO")
+  branchId        Int?
+  branch          Branch?     @relation(fields: [branchId], references: [id])
+  userId          Int?
+  createdAt       DateTime    @default(now())
+  deliveredAt     DateTime?
+}

@@ -1,0 +1,8 @@
+{
+  "name": "cruz-de-mayo-web-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP de reservas para Cruz de Mayo Interprovinciales",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

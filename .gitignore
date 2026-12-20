@@ -1,0 +1,16 @@
+node_modules/
+dist/
+web/dist/
+server/prisma/dev.db
+server/prisma/dev.db-journal
+server/prisma/test.db
+server/prisma/test.db-journal
+server/prisma/prueba-red.db
+server/prisma/prueba-red.db-journal
+server/prisma/preview.db
+server/prisma/preview.db-journal
+server/.env
+.env
+.env.local
+*.log
+.freebuff/

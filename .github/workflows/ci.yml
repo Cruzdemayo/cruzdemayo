@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate Prisma client and run tests (SQLite test database)
+        working-directory: server
+        env:
+          DATABASE_URL: file:./test.db
+          JWT_SECRET: ci-secret
+          INGEST_API_KEY: ci-ingest-key
+        run: |
+          npx prisma generate
+          npm test
+      - name: Typecheck and build backend
+        working-directory: server
+        run: npm run build
+      - name: Build frontend
+        working-directory: web
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: npm run build
+
+  sqlserver-migration-check:
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: ${{ secrets.CI_SQLSERVER_PASSWORD || 'CruzDeMayo#2026' }}
+        ports:
+          - 1433:1433
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate schema against SQL Server
+        working-directory: server
+        env:
+          DATABASE_URL: sqlserver://sa:${{ secrets.CI_SQLSERVER_PASSWORD || 'CruzDeMayo#2026' }}@localhost:1433;database=cruz_de_mayo;encrypt=true;trustServerCertificate=true
+        run: |
+          node scripts/use-sqlserver.mjs sqlserver
+          npx prisma db push --skip-generate

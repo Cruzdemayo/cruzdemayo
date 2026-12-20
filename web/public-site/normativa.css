@@ -1,0 +1,63 @@
+/* Página de normativa SUTRAN / MTC - mismo lenguaje visual del index público */
+.nrm-page{--navy:#092a48;--blue:#12618d;--brand:#0c677f;--teal:#149c98;--teal-light:#20c9c0;--gold:#d9a94a;--ink:#102b42;--muted:#758591;--line:#e7e5df;--paper:#f8f7f3;background:var(--paper);color:var(--ink);font-family:'DM Sans','Segoe UI',system-ui,sans-serif;line-height:1.6}
+.nrm-page *{box-sizing:border-box}
+.nrm-page a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.nrm-top{background:linear-gradient(135deg,#071d30 0%,#092a48 52%,#0c4d69 100%);color:#fff;padding:18px 6%}
+.nrm-top-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.nrm-back{display:inline-flex;align-items:center;gap:8px;background:#ffffff1a;border:1px solid #ffffff40;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;padding:9px 15px;border-radius:999px}
+.nrm-back:hover{background:#ffffff2e}
+.nrm-top-tag{font-size:11px;letter-spacing:.16em;font-weight:700;color:#bfe6ef;text-transform:uppercase}
+.nrm-hero{background:radial-gradient(circle at 12% 10%,#20c9c029,transparent 46%),linear-gradient(135deg,#071d30,#092a48 55%,#0c4d69);color:#fff;padding:46px 6% 54px}
+.nrm-hero-inner{max-width:1120px;margin:0 auto}
+.nrm-kicker{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.nrm-hero h1{font-family:'Manrope','DM Sans',sans-serif;font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 10px;max-width:860px}
+.nrm-hero h1 em{font-style:normal;color:var(--teal-light)}
+.nrm-hero p{max-width:760px;color:#d5e5ef;font-size:15px;margin:0 0 22px}
+.nrm-logos{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.nrm-logos img{display:block;height:56px;width:auto;background:#fff;padding:9px 14px;border-radius:10px;box-shadow:0 8px 22px #04122059;object-fit:contain}
+.nrm-logos img.nrm-logo-mtc{height:56px;max-width:290px;object-fit:contain}
+.nrm-hero-meta{margin-top:18px;font-size:12px;color:#a9c6d8}
+.nrm-main{max-width:1120px;margin:0 auto;padding:34px 6% 60px}
+.nrm-note{background:#fff7e6;border:1px solid #f0d9a6;border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;font-size:13px;color:#5c4a22;margin-bottom:26px}
+.nrm-toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:28px;box-shadow:0 6px 18px #102b420d}
+.nrm-toc strong{display:block;font-family:'Manrope',sans-serif;color:var(--navy);margin-bottom:8px}
+.nrm-toc ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 22px;font-size:13.5px}
+.nrm-toc a{text-decoration:none;font-weight:600}
+.nrm-toc a:hover{text-decoration:underline}
+.nrm-section{margin-bottom:34px;scroll-margin-top:18px}
+.nrm-section>h2{font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;color:var(--navy);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.nrm-section>h2 span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0c677f,#0c4d69);color:#fff;font-size:13px;flex-shrink:0}
+.nrm-lead{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.nrm-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 6px 18px #102b4209;margin-bottom:12px}
+.nrm-card h3{margin:0 0 6px;font-size:15px;color:var(--brand);font-family:'Manrope',sans-serif}
+.nrm-card p{margin:0 0 6px;font-size:13.5px}
+.nrm-card p:last-child{margin-bottom:0}
+.nrm-card ul,.nrm-card ol{margin:4px 0 0;padding-left:20px;font-size:13.5px}
+.nrm-card li{margin-bottom:5px}
+.nrm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+.nrm-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.nrm-two{grid-template-columns:1fr}}
+.nrm-table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 18px #102b4209}
+.nrm-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+.nrm-table th{background:#eef5f6;color:var(--navy);text-align:left;padding:10px 12px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.nrm-table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.nrm-table tr:last-child td{border-bottom:0}
+.nrm-table td b{color:var(--navy)}
+.nrm-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#d9f5f2;color:#0b6664;white-space:nowrap}
+.nrm-pill.gold{background:#fbf1dc;color:#7a5a17}
+.nrm-pill.red{background:#fee2e2;color:#991b1b}
+.nrm-logos-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.nrm-logos-strip img{height:46px;width:auto;object-fit:contain}
+.nrm-logos-strip .nrm-logo-mtc-small{max-width:250px}
+.nrm-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.nrm-channel{background:linear-gradient(150deg,#fff,#f4f9fa);border:1px solid #d6e5e8;border-radius:14px;padding:16px 18px}
+.nrm-channel h3{margin:0 0 4px;font-size:14.5px;color:var(--navy);font-family:'Manrope',sans-serif}
+.nrm-channel p{margin:0 0 6px;font-size:13px;color:#41586a}
+.nrm-channel a{font-weight:700;font-size:13px}
+.nrm-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:8px;margin-top:10px}
+.nrm-links a{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 13px;text-decoration:none;font-weight:600;font-size:13px;color:var(--brand)}
+.nrm-links a:hover{background:#eef7f7}
+.nrm-foot{background:var(--navy);color:#c9dce8;padding:24px 6%;font-size:12.5px}
+.nrm-foot-inner{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.nrm-foot a{color:#8fe3dc;font-weight:700}
+@media print{.nrm-top,.nrm-foot{background:#fff!important;color:#000!important}.nrm-back{display:none}.nrm-hero{background:#fff!important;color:#000!important;padding-top:12px}.nrm-hero p,.nrm-hero-meta{color:#333!important}.nrm-hero h1 em{color:#0c677f}.nrm-card,.nrm-toc,.nrm-table-wrap{box-shadow:none;break-inside:avoid}}
